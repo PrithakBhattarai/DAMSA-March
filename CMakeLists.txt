@@ -25,12 +25,19 @@ set(common_sources
     DAMSAAnalysis.cpp
 )
 
-# Executable 1: Visualization
-add_executable(damsa_sim 
-    damsa_sim.cpp 
+# Executable 1a: Interactive OpenGL/Qt visualization (live window)
+add_executable(damsa_sim
+    damsa_sim.cpp
     ${common_sources}
 )
 target_link_libraries(damsa_sim ${Geant4_LIBRARIES})
+
+# Executable 1b: VRML file output (generates .wrl files for offline viewing)
+add_executable(damsa_sim_vrml
+    damsa_sim_vrml.cpp
+    ${common_sources}
+)
+target_link_libraries(damsa_sim_vrml ${Geant4_LIBRARIES})
 
 # Executable 2: Background Analysis (counts only)
 add_executable(damsa_background_analysis

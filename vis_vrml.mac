@@ -1,0 +1,53 @@
+# DAMSA Visualization Macro - VRML File Output
+# Generates .wrl files you can open in a 3D viewer (e.g. 3dviewer.net)
+# Run with: ./damsa_sim_vrml
+
+# Set verbosity
+/control/verbose 0
+/run/verbose 0
+/event/verbose 0
+/tracking/verbose 0
+
+# Output VRML2 files instead of opening a live window
+/vis/open VRML2FILE
+
+# Create scene
+/vis/scene/create
+
+# Add world volume to the scene
+/vis/scene/add/volume world
+
+# Attach scene to viewer
+/vis/sceneHandler/attach
+
+# Add axes
+/vis/scene/add/axes 0 0 0 10 cm
+
+# Set viewpoint
+/vis/viewer/set/viewpointVector 1 1 1
+/vis/viewer/set/upVector 0 0 1
+
+# Draw geometry first
+/vis/viewer/flush
+
+# Add trajectories to scene
+/vis/scene/add/trajectories smooth
+
+# Color-code tracks by particle type
+/vis/modeling/trajectories/create/drawByParticleID
+/vis/modeling/trajectories/drawByParticleID-0/set e-      red
+/vis/modeling/trajectories/drawByParticleID-0/set gamma   green
+/vis/modeling/trajectories/drawByParticleID-0/set e+      cyan
+/vis/modeling/trajectories/drawByParticleID-0/set neutron yellow
+/vis/modeling/trajectories/drawByParticleID-0/set proton  blue
+
+# Accumulate all event tracks into one file
+/vis/scene/endOfEventAction accumulate
+
+# Run 5 events -> produces g4_00.wrl through g4_05.wrl
+/run/beamOn 5
+
+# Output files:
+#   g4_00.wrl - detector geometry only
+#   g4_01.wrl to g4_05.wrl - geometry + particle tracks
+# Open at: https://3dviewer.net  (drag and drop)

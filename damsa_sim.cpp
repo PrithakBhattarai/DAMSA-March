@@ -2,6 +2,7 @@
 #include "DAMSAPrimaryGeneratorAction.hpp"
 #include "G4RunManager.hh"
 #include "G4UImanager.hh"
+#include "G4UIExecutive.hh"      // for interactive Qt/terminal session
 #include "G4VisExecutive.hh"
 #include "QBBC.hh"
 #include "DAMSASteppingAction.hpp"
@@ -9,49 +10,62 @@
 
 int main(int argc, char** argv)
 {
-    G4cout << "\n=============================================" << G4endl;
-    G4cout << "=== DAMSA Visualization Mode ===" << G4endl;
-    G4cout << "=== Generates VRML files for 3D viewing ===" << G4endl;
-    G4cout << "=============================================" << G4endl;
+    G4cout << "\n==============================================" << G4endl;
+    G4cout << "=== DAMSA Interactive Visualization Mode ===" << G4endl;
+    G4cout << "=== OpenGL/Qt live 3D viewer              ===" << G4endl;
+    G4cout << "==============================================" << G4endl;
+    G4cout << "\nControls (once window opens):" << G4endl;
+    G4cout << "  Left-click  + drag  ->  rotate" << G4endl;
+    G4cout << "  Scroll wheel        ->  zoom in/out" << G4endl;
+    G4cout << "  Middle-click + drag ->  pan" << G4endl;
+    G4cout << "  Right-click         ->  viewer menu (save image, style...)" << G4endl;
+    G4cout << "\nTerminal commands while running:" << G4endl;
+    G4cout << "  /run/beamOn 10   ->  fire 10 more events" << G4endl;
+    G4cout << "  /vis/viewer/flush ->  redraw scene" << G4endl;
+    G4cout << "  exit             ->  quit" << G4endl;
+    G4cout << "==============================================" << G4endl;
 
-    G4RunManager* runManager = new G4RunManager;  //RunManager = the boss that coordinates everything. Controls initialization, running events, cleanup
-    
+    // Pass argc/argv so Qt can initialize its window system
+    G4UIExecutive* ui = new G4UIExecutive(argc, argv, "Qt");
+
+    G4RunManager* runManager = new G4RunManager;
+
     runManager->SetUserInitialization(new DAMSADetectorConstruction());
-    
-    G4VModularPhysicsList* physicsList = new QBBC; //Quark-Based Bertini Cascade, pre-built list of physics processes
-//Includes: electromagnetic interactions, nuclear reactions, particle decays 
+
+    // QBBC: Quark-Based Bertini Cascade physics list
+    G4VModularPhysicsList* physicsList = new QBBC;
     physicsList->SetVerboseLevel(0);
     runManager->SetUserInitialization(physicsList);
-    
-    runManager->SetUserAction(new DAMSAPrimaryGeneratorAction()); //Tells RunManager to use my particle beam design
+
+    runManager->SetUserAction(new DAMSAPrimaryGeneratorAction());
     runManager->SetUserAction(new DAMSASteppingAction());
-    
-    // Initialize visualization
-    G4VisManager* visManager = new G4VisExecutive;
+
+    // Initialize visualization BEFORE runManager->Initialize()
+    G4VisManager* visManager = new G4VisExecutive("quiet");
     visManager->Initialize();
-    
-    runManager->Initialize();  // construct geometry, initialize physics, set up tracking, must be initialized before running events
-    
+
+    // Initialize geometry, physics, tracking
+    runManager->Initialize();
+
     G4UImanager* UImanager = G4UImanager::GetUIpointer();
-    
-    // Run visualization macro
-    G4cout << "\nGenerating VRML visualization files..." << G4endl;
-    UImanager->ApplyCommand("/control/execute ../vis.mac");
-    
-    G4cout << "\n=============================================" << G4endl;
-    G4cout << "Visualization files generated:" << G4endl;
-    G4cout << "  g4_00.wrl - Detector geometry only" << G4endl;
-    G4cout << "  g4_01.wrl - Event 1 with particle tracks" << G4endl;
-    G4cout << "  g4_02.wrl - Event 2 with particle tracks" << G4endl;
-    G4cout << "  g4_03.wrl - Event 3 with particle tracks" << G4endl;
-    G4cout << "  g4_04.wrl - Event 4 with particle tracks" << G4endl;
-    G4cout << "  g4_05.wrl - Event 5 with particle tracks" << G4endl;
-    G4cout << "\nView files at: https://www.viewstl.com/" << G4endl;
-    G4cout << "Or use: view3dscene <filename>.wrl" << G4endl;
-    G4cout << "=============================================" << G4endl;
-    
+
+    if (argc > 1) {
+        // Batch mode: ./damsa_sim my_macro.mac
+        G4String macroFile = argv[1];
+        G4cout << "\nRunning batch macro: " << macroFile << G4endl;
+        UImanager->ApplyCommand("/control/execute " + macroFile);
+    } else {
+        // Interactive mode: open OpenGL window then keep session alive
+        G4cout << "\nLaunching interactive OpenGL viewer..." << G4endl;
+        UImanager->ApplyCommand("/control/execute ../vis.mac");
+
+        // Start Qt UI session — window stays open, terminal stays interactive
+        ui->SessionStart();
+    }
+
+    delete ui;
     delete visManager;
     delete runManager;
-    
+
     return 0;
 }

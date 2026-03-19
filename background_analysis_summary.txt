@@ -1,0 +1,13 @@
+DAMSA Background Analysis Summary
+Events: 1000
+Beam: 8 GeV electrons
+Gap: 47 cm (current baseline)
+
+TARGET EXIT:
+  Photons: 37856
+  Neutrons: 943
+
+DETECTOR ENTRANCE:
+  Photons: 1998 (5.2779% acceptance)
+  Neutrons: 27 (2.8632% acceptance)
+  Forward photons: 1933 (96.7467%)

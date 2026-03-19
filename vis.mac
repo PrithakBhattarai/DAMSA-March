@@ -1,44 +1,55 @@
 # DAMSA Visualization Macro
+# Interactive OpenGL/Qt Viewer
+# Use mouse to rotate, scroll to zoom, right-click for options
+
 # Set verbosity
 /control/verbose 0
 /run/verbose 0
 /event/verbose 0
 /tracking/verbose 0
 
-# Open VRML viewer
-/vis/open VRML2FILE
+# Open interactive OpenGL viewer
+# OGLSQt  = OpenGL + Qt window (interactive, recommended)
+# OGLS    = OpenGL stored (fallback if Qt not available)
+/vis/open OGLSQt 800x600-0+0
 
-# Create empty scene first
+# Create scene
 /vis/scene/create
 
-# Add world volume to the scene
-/vis/scene/add/volume world
+# Add full detector geometry
+/vis/scene/add/volume
 
 # Attach scene to viewer
 /vis/sceneHandler/attach
 
-# Add axes
-/vis/scene/add/axes 0 0 0 10 cm
-
-# Set viewpoint
-/vis/viewer/set/viewpointVector 1 1 1
-/vis/viewer/set/upVector 0 0 1
-
-# Draw empty geometry first
+# Set camera angle (tilted so full beamline is visible)
+/vis/viewer/set/viewpointThetaPhi 70 20
+/vis/viewer/set/upVector 0 1 0
+/vis/viewer/set/autoRefresh true
 /vis/viewer/flush
 
-# Add trajectories to scene
+# Add coordinate axes (10 cm scale bar)
+/vis/scene/add/axes 0 0 0 10 cm
+
+# ---- Particle Track Settings ----
 /vis/scene/add/trajectories smooth
 
-# Color coding
+# Color-code by particle type
 /vis/modeling/trajectories/create/drawByParticleID
-/vis/modeling/trajectories/drawByParticleID-0/set e- red
-/vis/modeling/trajectories/drawByParticleID-0/set gamma green
-/vis/modeling/trajectories/drawByParticleID-0/set e+ cyan
+/vis/modeling/trajectories/drawByParticleID-0/set e-      red
+/vis/modeling/trajectories/drawByParticleID-0/set gamma   green
+/vis/modeling/trajectories/drawByParticleID-0/set e+      cyan
 /vis/modeling/trajectories/drawByParticleID-0/set neutron yellow
+/vis/modeling/trajectories/drawByParticleID-0/set proton  blue
 
-# Accumulate events
+# Keep all event tracks on screen together
 /vis/scene/endOfEventAction accumulate
 
-# Run events
+# ---- Run 5 events ----
 /run/beamOn 5
+
+# Window stays open for interactive exploration:
+#   Left-click  + drag  ->  rotate
+#   Scroll wheel        ->  zoom in/out
+#   Middle-click + drag ->  pan
+#   Right-click         ->  viewer menu (save image, rendering style, etc.)
